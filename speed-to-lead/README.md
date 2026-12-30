@@ -37,6 +37,7 @@ Website form
 - Email + sheet row + Telegram alert: 12–23 seconds after submit (3 normal runs). One later run took about 3 minutes because the test laptop was out of memory; run n8n on a server with enough RAM.
 - 3 sample requests (emergency leak, AC replacement this month, painting "maybe next year") scored hot / warm / cold as expected.
 - Forced AI failure and forced Google Sheets failure: the lead was not lost, the error was logged and reported.
+- Requests at the same moment: 20 of 20 test rows were saved. The regular Google Sheets node kept only 1 row of 5 while n8n reported success, so the workflows write through the Google Sheets API (`values:append` with `INSERT_ROWS`). Google allows 60 writes per minute per user; above that, the write fails with a visible error after the retries.
 
 ## Files
 
@@ -52,6 +53,7 @@ Website form
 1. **Google Sheet** with two tabs:
    - `Leads`: Received at, Lead ID, Name, Email, Phone, Service, Timeline, Message, Score, Reason, Reply sent, Telegram alert
    - `Errors`: Time, Step, Error, Lead email, Execution ID, Workflow
+   - Keep the columns in this order: values are written by position, not by header name.
 2. **Credentials in n8n:** OpenAI (or any OpenAI-compatible provider via Base URL), Gmail OAuth2, Google Sheets OAuth2, Telegram API.
 3. **Import in this order** and replace the placeholders:
    1. `log-lead-error.json`: set `YOUR_GOOGLE_SHEET_ID`, `YOUR_TELEGRAM_CHAT_ID`.

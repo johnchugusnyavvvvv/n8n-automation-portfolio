@@ -547,8 +547,8 @@
     {
       "id": "b2e1d7f3-0015-4c8b-8e21-000000000015",
       "name": "Save lead to sheet",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
@@ -558,147 +558,28 @@
         -20
       ],
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "YOUR_GOOGLE_SHEET_ID"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Leads"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Received at": "={{ $('Clean and check lead').item.json.receivedAt }}",
-            "Lead ID": "={{ $('Clean and check lead').item.json.leadId }}",
-            "Name": "={{ $('Clean and check lead').item.json.name }}",
-            "Email": "={{ $('Clean and check lead').item.json.email }}",
-            "Phone": "={{ $('Clean and check lead').item.json.phone }}",
-            "Service": "={{ $('Clean and check lead').item.json.service }}",
-            "Timeline": "={{ $('Clean and check lead').item.json.timeline }}",
-            "Message": "={{ $('Clean and check lead').item.json.message }}",
-            "Score": "={{ $('Use AI reply').isExecuted ? $('Use AI reply').item.json.score : $('Use standard reply').item.json.score }}",
-            "Reason": "={{ $('Use AI reply').isExecuted ? $('Use AI reply').item.json.reason : $('Use standard reply').item.json.reason }}",
-            "Reply sent": "={{ $json.error ? 'failed' : 'yes' }}",
-            "Telegram alert": "={{ ($('Use AI reply').isExecuted ? $('Use AI reply').item.json.score : 'unscored') === 'hot' ? 'yes' : 'no' }}"
-          },
-          "matchingColumns": [],
-          "schema": [
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/YOUR_GOOGLE_SHEET_ID/values/Leads!A:L:append",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
             {
-              "id": "Received at",
-              "displayName": "Received at",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
+              "name": "valueInputOption",
+              "value": "RAW"
             },
             {
-              "id": "Lead ID",
-              "displayName": "Lead ID",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Name",
-              "displayName": "Name",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Email",
-              "displayName": "Email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Phone",
-              "displayName": "Phone",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Service",
-              "displayName": "Service",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Timeline",
-              "displayName": "Timeline",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Message",
-              "displayName": "Message",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Score",
-              "displayName": "Score",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Reason",
-              "displayName": "Reason",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Reply sent",
-              "displayName": "Reply sent",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Telegram alert",
-              "displayName": "Telegram alert",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
+              "name": "insertDataOption",
+              "value": "INSERT_ROWS"
             }
           ]
         },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[($('Clean and check lead').item.json.receivedAt), ($('Clean and check lead').item.json.leadId), ($('Clean and check lead').item.json.name), ($('Clean and check lead').item.json.email), ($('Clean and check lead').item.json.phone), ($('Clean and check lead').item.json.service), ($('Clean and check lead').item.json.timeline), ($('Clean and check lead').item.json.message), ($('Use AI reply').isExecuted ? $('Use AI reply').item.json.score : $('Use standard reply').item.json.score), ($('Use AI reply').isExecuted ? $('Use AI reply').item.json.reason : $('Use standard reply').item.json.reason), ($json.error ? 'failed' : 'yes'), (($('Use AI reply').isExecuted ? $('Use AI reply').item.json.score : 'unscored') === 'hot' ? 'yes' : 'no')].map((v) => String(v ?? \"\"))] }) }}",
         "options": {
-          "cellFormat": "RAW"
+          "timeout": 15000
         }
       },
       "credentials": {
@@ -706,7 +587,8 @@
           "id": "REPLACE_ME",
           "name": "Google Sheets account"
         }
-      }
+      },
+      "notes": "Columns: Received at, Lead ID, Name, Email, Phone, Service, Timeline, Message, Score, Reason, Reply sent, Telegram alert. Uses the Sheets API with INSERT_ROWS: the regular Google Sheets node can lose rows when two leads are saved at the same moment."
     },
     {
       "id": "b2e1d7f3-0016-4c8b-8e21-000000000016",

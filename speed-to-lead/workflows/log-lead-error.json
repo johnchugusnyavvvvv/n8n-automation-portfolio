@@ -35,9 +35,9 @@
     {
       "id": "a1f0c6e2-0002-4b7a-9d10-000000000002",
       "name": "Write error to log sheet",
-      "notes": "If Google itself is down this step fails quietly, so the Telegram alert below still goes out.",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
+      "notes": "If Google itself is down this step fails quietly, so the Telegram alert below still goes out. Columns: Time, Step, Error, Lead email, Execution ID, Workflow. Uses the Sheets API with INSERT_ROWS: the regular Google Sheets node can lose rows when two errors are saved at the same moment.",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
@@ -47,87 +47,28 @@
         0
       ],
       "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "mode": "id",
-          "value": "YOUR_GOOGLE_SHEET_ID"
-        },
-        "sheetName": {
-          "__rl": true,
-          "mode": "name",
-          "value": "Errors"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Time": "={{ $now.setZone('America/Chicago').toFormat('yyyy-MM-dd HH:mm:ss') }}",
-            "Step": "={{ $json.step }}",
-            "Error": "={{ String($json.errorMessage || 'Unknown error').slice(0, 500) }}",
-            "Lead email": "={{ $json.leadEmail || '' }}",
-            "Execution ID": "={{ $json.executionId || '' }}",
-            "Workflow": "={{ $json.workflowName || '' }}"
-          },
-          "matchingColumns": [],
-          "schema": [
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/YOUR_GOOGLE_SHEET_ID/values/Errors!A:F:append",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
             {
-              "id": "Time",
-              "displayName": "Time",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
+              "name": "valueInputOption",
+              "value": "RAW"
             },
             {
-              "id": "Step",
-              "displayName": "Step",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Error",
-              "displayName": "Error",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Lead email",
-              "displayName": "Lead email",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Execution ID",
-              "displayName": "Execution ID",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
-            },
-            {
-              "id": "Workflow",
-              "displayName": "Workflow",
-              "required": false,
-              "defaultMatch": false,
-              "display": true,
-              "type": "string",
-              "canBeUsedToMatch": true
+              "name": "insertDataOption",
+              "value": "INSERT_ROWS"
             }
           ]
         },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[($now.setZone('America/Chicago').toFormat('yyyy-MM-dd HH:mm:ss')), ($json.step), (String($json.errorMessage || 'Unknown error').slice(0, 500)), ($json.leadEmail || ''), ($json.executionId || ''), ($json.workflowName || '')].map((v) => String(v ?? \"\"))] }) }}",
         "options": {
-          "cellFormat": "RAW"
+          "timeout": 15000
         }
       },
       "credentials": {
