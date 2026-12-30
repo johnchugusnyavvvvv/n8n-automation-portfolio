@@ -1,0 +1,194 @@
+{
+  "name": "Log lead automation error",
+  "nodes": [
+    {
+      "id": "a1f0c6e2-0001-4b7a-9d10-000000000001",
+      "name": "When an error is reported",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "step"
+            },
+            {
+              "name": "errorMessage"
+            },
+            {
+              "name": "leadEmail"
+            },
+            {
+              "name": "executionId"
+            },
+            {
+              "name": "workflowName"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "a1f0c6e2-0002-4b7a-9d10-000000000002",
+      "name": "Write error to log sheet",
+      "notes": "If Google itself is down this step fails quietly, so the Telegram alert below still goes out.",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "YOUR_GOOGLE_SHEET_ID"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Errors"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Time": "={{ $now.setZone('America/Chicago').toFormat('yyyy-MM-dd HH:mm:ss') }}",
+            "Step": "={{ $json.step }}",
+            "Error": "={{ String($json.errorMessage || 'Unknown error').slice(0, 500) }}",
+            "Lead email": "={{ $json.leadEmail || '' }}",
+            "Execution ID": "={{ $json.executionId || '' }}",
+            "Workflow": "={{ $json.workflowName || '' }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Time",
+              "displayName": "Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Step",
+              "displayName": "Step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Lead email",
+              "displayName": "Lead email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow",
+              "displayName": "Workflow",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "REPLACE_ME",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "id": "a1f0c6e2-0003-4b7a-9d10-000000000003",
+      "name": "Alert me in Telegram",
+      "webhookId": "9f10987b-2dda-4e2a-8077-3fbb8cb8c88a",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "position": [
+        480,
+        0
+      ],
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "=⚠️ Lead automation error\nStep: {{ $('When an error is reported').item.json.step }}\nError: {{ String($('When an error is reported').item.json.errorMessage || 'Unknown error').slice(0, 300) }}\nLead: {{ $('When an error is reported').item.json.leadEmail || 'n/a' }}\nExecution: {{ $('When an error is reported').item.json.executionId || 'n/a' }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "REPLACE_ME",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When an error is reported": {
+      "main": [
+        [
+          {
+            "node": "Write error to log sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write error to log sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert me in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "timezone": "America/Chicago",
+    "executionOrder": "v1"
+  }
+}
