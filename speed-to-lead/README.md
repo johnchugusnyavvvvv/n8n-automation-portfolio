@@ -69,6 +69,16 @@ curl -X POST http://localhost:5678/webhook/summit-lead \
   -d '{"name":"Maria Lopez","email":"you+test@gmail.com","phone":"(512) 555-0142","service":"Plumbing","timeline":"Emergency, today","message":"Water is dripping through the kitchen ceiling. Can someone come today?"}'
 ```
 
+## Before you go live
+
+This is a demo. The form webhook is public, and AI-written replies go to the address typed in the form, so add protection before real traffic:
+
+- a CAPTCHA (for example Cloudflare Turnstile) checked in n8n before the AI step;
+- a rate limit per IP and per email address, so nobody can use the form to send mass email;
+- a check on the AI reply (length, no links), or fixed templates per score.
+
+Already in place: required-field and email checks, a honeypot field, length limits, form text saved to Google Sheets as plain text (not formulas), and escaped text in Telegram messages.
+
 ## Built with
 
 n8n 2.50 (self-hosted), OpenAI-compatible LLM, Gmail API, Google Sheets API, Telegram Bot API.

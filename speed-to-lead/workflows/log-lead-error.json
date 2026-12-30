@@ -126,7 +126,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -150,9 +152,10 @@
       ],
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=⚠️ Lead automation error\nStep: {{ $('When an error is reported').item.json.step }}\nError: {{ String($('When an error is reported').item.json.errorMessage || 'Unknown error').slice(0, 300) }}\nLead: {{ $('When an error is reported').item.json.leadEmail || 'n/a' }}\nExecution: {{ $('When an error is reported').item.json.executionId || 'n/a' }}",
+        "text": "=⚠️ Lead automation error\nStep: {{ String($('When an error is reported').item.json.step).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nError: {{ String(String($('When an error is reported').item.json.errorMessage || 'Unknown error').slice(0, 300)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nLead: {{ String($('When an error is reported').item.json.leadEmail || 'n/a').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nExecution: {{ String($('When an error is reported').item.json.executionId || 'n/a').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {

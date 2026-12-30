@@ -697,7 +697,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
       "credentials": {
         "googleSheetsOAuth2Api": {
@@ -835,9 +837,10 @@
       ],
       "parameters": {
         "chatId": "YOUR_TELEGRAM_CHAT_ID",
-        "text": "=🔥 Hot lead: {{ $('Clean and check lead').item.json.name }}\nService: {{ $('Clean and check lead').item.json.service }} · {{ $('Clean and check lead').item.json.timeline }}\nPhone: {{ $('Clean and check lead').item.json.phone || 'not given' }}\nEmail: {{ $('Clean and check lead').item.json.email }}\nWhy hot: {{ $('Use AI reply').item.json.reason }}\n\n\"{{ $('Clean and check lead').item.json.message.slice(0, 300) }}\"\n\nThe customer already got a personal reply. Call them now.",
+        "text": "=🔥 Hot lead: {{ String($('Clean and check lead').item.json.name).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nService: {{ String($('Clean and check lead').item.json.service).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }} · {{ String($('Clean and check lead').item.json.timeline).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nPhone: {{ String($('Clean and check lead').item.json.phone || 'not given').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nEmail: {{ String($('Clean and check lead').item.json.email).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\nWhy hot: {{ String($('Use AI reply').item.json.reason).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\n\n\"{{ String($('Clean and check lead').item.json.message.slice(0, 300)).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') }}\"\n\nThe customer already got a personal reply. Call them now.",
         "additionalFields": {
-          "appendAttribution": false
+          "appendAttribution": false,
+          "parse_mode": "HTML"
         }
       },
       "credentials": {
