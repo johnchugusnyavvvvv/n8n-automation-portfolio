@@ -1,0 +1,126 @@
+{
+  "name": "Log chatbot error",
+  "nodes": [
+    {
+      "parameters": {
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "step"
+            },
+            {
+              "name": "errorMessage"
+            },
+            {
+              "name": "sessionId"
+            },
+            {
+              "name": "executionId"
+            },
+            {
+              "name": "workflowName"
+            }
+          ]
+        }
+      },
+      "id": "c7d2e8f4-0029-4c8b-8e21-000000000029",
+      "name": "When an error is reported",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://sheets.googleapis.com/v4/spreadsheets/YOUR_GOOGLE_SHEET_ID/values/Errors!A1:append",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleSheetsOAuth2Api",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "valueInputOption",
+              "value": "RAW"
+            },
+            {
+              "name": "insertDataOption",
+              "value": "INSERT_ROWS"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ values: [[($now.setZone('America/Chicago').toFormat('yyyy-MM-dd HH:mm:ss')), ($json.step), (String($json.errorMessage || 'Unknown error').slice(0, 500)), ($json.sessionId || ''), ($json.executionId || ''), ($json.workflowName || '')].map((v) => String(v ?? \"\"))] }) }}",
+        "options": {
+          "timeout": 15000
+        }
+      },
+      "id": "c7d2e8f4-0030-4c8b-8e21-000000000030",
+      "name": "Write error to log sheet",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "onError": "continueRegularOutput",
+      "notes": "If Google itself is down this step fails quietly, so the Telegram alert still goes out. Columns: Time, Step, Error, Session, Execution ID, Workflow. Uses the Sheets API with INSERT_ROWS: the regular Google Sheets node lost rows when two chats were saved at the same moment."
+    },
+    {
+      "parameters": {
+        "chatId": "YOUR_TELEGRAM_CHAT_ID",
+        "text": "={{ (() => { const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); const e = $('When an error is reported').item.json; return '⚠️ <b>Chatbot error</b>\\nStep: ' + esc(e.step) + '\\nError: ' + esc(String(e.errorMessage || 'Unknown error').slice(0, 300)) + '\\nSession: ' + esc(e.sessionId || 'n/a') + '\\nExecution: ' + esc(e.executionId || 'n/a'); })() }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "c7d2e8f4-0031-4c8b-8e21-000000000031",
+      "name": "Alert me in Telegram",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        480,
+        0
+      ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
+      "webhookId": "b6e2f9c4-1a7d-4835-a0c6-5d8e3f7b2a19"
+    }
+  ],
+  "connections": {
+    "When an error is reported": {
+      "main": [
+        [
+          {
+            "node": "Write error to log sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write error to log sheet": {
+      "main": [
+        [
+          {
+            "node": "Alert me in Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Chicago"
+  }
+}
